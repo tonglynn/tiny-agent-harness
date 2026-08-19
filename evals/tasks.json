@@ -1,0 +1,62 @@
+[
+  {
+    "id": "T01-clamp",
+    "category": "boundary",
+    "issue": "Fix clamp(value, low, high). Values below low must return low, values above high must return high, and invalid ranges where low > high must raise ValueError.",
+    "files": {
+      "clamp.py": "def clamp(value, low, high):\n    return min(value, high)\n",
+      "tests/test_public.py": "from clamp import clamp\n\nassert clamp(5, 0, 10) == 5\nassert clamp(12, 0, 10) == 10\nprint('PASS')\n"
+    },
+    "hidden_tests": "from clamp import clamp\n\nassert clamp(-2, 0, 10) == 0\ntry:\n    clamp(1, 10, 0)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('invalid range must raise ValueError')\nprint('PASS')\n"
+  },
+  {
+    "id": "T02-slugify",
+    "category": "text",
+    "issue": "Fix slugify(text). It must trim surrounding whitespace, lowercase text, replace every run of whitespace with one hyphen, and never return leading or trailing hyphens.",
+    "files": {
+      "slug.py": "def slugify(text):\n    return text.lower().replace(' ', '-')\n",
+      "tests/test_public.py": "from slug import slugify\n\nassert slugify('Hello World') == 'hello-world'\nprint('PASS')\n"
+    },
+    "hidden_tests": "from slug import slugify\n\nassert slugify('  Hello   New\\tWorld  ') == 'hello-new-world'\nassert slugify('   ') == ''\nprint('PASS')\n"
+  },
+  {
+    "id": "T03-chunks",
+    "category": "edge-case",
+    "issue": "Fix chunks(items, size). Return consecutive list chunks, including a shorter final chunk. Reject size <= 0 with ValueError.",
+    "files": {
+      "chunks.py": "def chunks(items, size):\n    return [items[i:i + size] for i in range(0, len(items) - size, size)]\n",
+      "tests/test_public.py": "from chunks import chunks\n\nassert chunks([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]\nprint('PASS')\n"
+    },
+    "hidden_tests": "from chunks import chunks\n\nassert chunks([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]\nassert chunks([1, 2], 5) == [[1, 2]]\ntry:\n    chunks([1], 0)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('size <= 0 must raise ValueError')\nprint('PASS')\n"
+  },
+  {
+    "id": "T04-parse-bool",
+    "category": "validation",
+    "issue": "Fix parse_bool(value). Accept booleans unchanged. Accept strings true/yes/1 and false/no/0 case-insensitively with surrounding spaces. Raise ValueError for anything else.",
+    "files": {
+      "convert.py": "def parse_bool(value):\n    return bool(value)\n",
+      "tests/test_public.py": "from convert import parse_bool\n\nassert parse_bool(True) is True\nassert parse_bool(False) is False\nprint('PASS')\n"
+    },
+    "hidden_tests": "from convert import parse_bool\n\nassert parse_bool(' YES ') is True\nassert parse_bool('false') is False\nassert parse_bool('0') is False\ntry:\n    parse_bool('maybe')\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('invalid input must raise ValueError')\nprint('PASS')\n"
+  },
+  {
+    "id": "T05-discount",
+    "category": "business-rule",
+    "issue": "Fix final_price(amount, discount_percent). Discount must be between 0 and 100 inclusive, otherwise raise ValueError. Return the discounted amount rounded to two decimal places.",
+    "files": {
+      "pricing.py": "def final_price(amount, discount_percent):\n    return amount - discount_percent\n",
+      "tests/test_public.py": "from pricing import final_price\n\nassert final_price(20, 0) == 20\nassert final_price(100, 10) == 90\nprint('PASS')\n"
+    },
+    "hidden_tests": "from pricing import final_price\n\nassert final_price(19.99, 15) == 16.99\nassert final_price(10, 100) == 0\nfor invalid in (101, -1):\n    try:\n        final_price(10, invalid)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('invalid discount must raise ValueError')\nprint('PASS')\n"
+  },
+  {
+    "id": "T06-noisy-output",
+    "category": "harness-stress",
+    "issue": "Fix reciprocal(value). For non-zero numbers return 1/value. For zero raise ValueError with a clear message instead of leaking ZeroDivisionError.",
+    "files": {
+      "math_utils.py": "def reciprocal(value):\n    return 1 / value\n",
+      "tests/test_public.py": "from math_utils import reciprocal\n\nassert reciprocal(4) == 0.25\nprint('diagnostic-noise-' * 400)\ntry:\n    reciprocal(0)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('zero must raise ValueError')\nprint('PASS')\n"
+    },
+    "hidden_tests": "from math_utils import reciprocal\n\nassert reciprocal(-2) == -0.5\ntry:\n    reciprocal(0)\nexcept ValueError as exc:\n    assert 'zero' in str(exc).lower()\nelse:\n    raise AssertionError('zero must raise ValueError')\nprint('PASS')\n"
+  }
+]
